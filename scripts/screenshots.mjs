@@ -129,14 +129,9 @@ async function checkMotion(page) {
     return !video.paused && video.muted === expected;
   }, muted);
   await page.getByRole("button", { name: "暫停開場動畫" }).waitFor({ timeout: 18000 });
-  await page.locator(".hero-index").click({ force: true });
-  await videoIs(false);
-  await page.waitForFunction(() => {
-    const video = document.querySelector(".hero-video");
-    return !video.muted && video.volume > 0 && video.volume < 0.24;
-  });
-  await videoIs(true);
-  await page.getByRole("button", { name: "開啟聲音" }).click();
+  if (await page.locator(".hero-video").evaluate((video) => video.muted)) {
+    await page.locator(".hero-index").click({ force: true });
+  }
   await videoIs(false);
   await page.waitForFunction(() => {
     const video = document.querySelector(".hero-video");

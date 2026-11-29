@@ -102,21 +102,22 @@ export function HeroAtmosphere({ children }: { children: ReactNode }) {
 
 export function IntroVideo() {
   const video = useRef<HTMLVideoElement>(null);
-  const preference = useRef<"auto" | "on" | "off">("auto");
-  const firstLap = useRef(true);
+  const mutedByUser = useRef(false);
   const pausedByUser = useRef(false);
+  const playAttempt = useRef(0);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [reduced, setReduced] = useState(true);
 
   function start(element: HTMLVideoElement, withSound: boolean) {
+    const attempt = ++playAttempt.current;
     if (!element.getAttribute("src")) element.src = "/assets/observer-intro.mp4";
     element.volume = 0.3;
     element.muted = !withSound;
     void element.play().catch((error: unknown) => {
       if (!(error instanceof DOMException) || error.name !== "NotAllowedError" ||
-        !withSound || element.muted || pausedByUser.current) return;
+        !withSound || element.muted || pausedByUser.current || playAttempt.current !== attempt) return;
       element.muted = true;
       void element.play().catch(() => {});
     });
@@ -126,79 +127,41 @@ export function IntroVideo() {
     const element = video.current;
     if (!element) return;
     const query = matchMedia("(prefers-reduced-motion: reduce)");
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let soundFrame = 0;
     const refresh = () => {
-      clearTimeout(timer);
       setReduced(query.matches);
+      element.loop = !query.matches;
       if (query.matches) {
+        playAttempt.current += 1;
         element.pause();
-        element.loop = false;
         setReady(false);
-      } else if (!pausedByUser.current) {
-        timer = setTimeout(() => {
-          if (!pausedByUser.current && element.paused) {
-            start(element, preference.current === "on" || (preference.current === "auto" && firstLap.current));
-          }
-        }, 280);
+      } else if (!pausedByUser.current && element.paused) {
+        start(element, !mutedByUser.current);
       }
     };
-    const fade = () => {
-      if (element.paused || element.ended) return;
-      const remaining = element.duration - element.currentTime;
-      if (firstLap.current && preference.current === "auto" && !element.muted && remaining < 0.5) {
-        element.volume = Math.max(0, remaining * 0.6);
-      }
-      soundFrame = requestAnimationFrame(fade);
-    };
-    const beginFade = () => { cancelAnimationFrame(soundFrame); fade(); };
-    const endFade = () => cancelAnimationFrame(soundFrame);
-    let triedScroll = false;
     const activate = (event: Event) => {
-      if (query.matches || pausedByUser.current || !firstLap.current || preference.current !== "auto" || !element.muted ||
+      if (!event.isTrusted || query.matches || pausedByUser.current || mutedByUser.current || !element.muted ||
         (event.target instanceof Element && event.target.closest(".hero-controls"))) return;
-      if (event.type === "wheel" || event.type === "scroll") {
-        if (triedScroll) return;
-        triedScroll = true;
-      }
       start(element, true);
     };
-    const events = ["click", "keydown", "wheel", "scroll"];
     refresh();
-    element.addEventListener("playing", beginFade);
-    element.addEventListener("pause", endFade);
-    for (const event of events) window.addEventListener(event, activate, { passive: true });
+    window.addEventListener("click", activate);
+    window.addEventListener("keydown", activate);
     query.addEventListener("change", refresh);
     return () => {
-      clearTimeout(timer);
-      cancelAnimationFrame(soundFrame);
-      element.removeEventListener("playing", beginFade);
-      element.removeEventListener("pause", endFade);
+      playAttempt.current += 1;
+      element.pause();
       query.removeEventListener("change", refresh);
-      for (const event of events) window.removeEventListener(event, activate);
+      window.removeEventListener("click", activate);
+      window.removeEventListener("keydown", activate);
     };
   }, []);
-
-  function finish(element: HTMLVideoElement) {
-    firstLap.current = false;
-    element.muted = preference.current !== "on";
-    element.volume = 0.3;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setPlaying(false);
-      setReady(false);
-      return;
-    }
-    element.loop = true;
-    element.currentTime = 0;
-    start(element, preference.current === "on");
-  }
 
   return <>
     <video ref={video} className={`hero-video ${ready ? "is-ready" : ""}`}
       poster="/assets/observer-poster.webp" muted playsInline preload="none"
       aria-hidden="true" onPlaying={() => { setReady(true); setPlaying(true); }}
       onPause={() => setPlaying(false)} onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
-      onEnded={(event) => finish(event.currentTarget)} />
+      onEnded={() => { setPlaying(false); if (reduced) setReady(false); }} />
     <div className="hero-controls">
       <button className="video-toggle" type="button" onClick={() => {
         const element = video.current;
@@ -208,8 +171,7 @@ export function IntroVideo() {
           element.pause();
           if (reduced) setReady(false);
         } else {
-          element.loop = !reduced && !firstLap.current;
-          start(element, preference.current === "on" || (firstLap.current && preference.current === "auto"));
+          start(element, !mutedByUser.current);
         }
       }}>
         <span aria-hidden="true" className={playing ? "pause-icon" : "play-icon"} />
@@ -218,10 +180,10 @@ export function IntroVideo() {
       {(!reduced || playing) && <button className="video-toggle" type="button" onClick={() => {
         const element = video.current;
         if (!element) return;
-        preference.current = element.muted ? "on" : "off";
-        element.muted = preference.current === "off";
+        mutedByUser.current = !element.muted;
+        element.muted = mutedByUser.current;
         element.volume = 0.3;
-        if (!element.paused) start(element, !element.muted);
+        if (!pausedByUser.current && !element.muted) start(element, true);
       }}>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
           <path d="M11 5 6 9H3v6h3l5 4z" />
