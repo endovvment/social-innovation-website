@@ -18,6 +18,7 @@ export const site = {
   platforms: {
     youtube: "https://www.youtube.com/@新創會社",
     apple: "https://podcasts.apple.com/tw/podcast/id6836434776",
+    pubu: "https://www.pubu.com.tw/store/5652356",
   },
   feeds: {
     youtube: "https://www.youtube.com/feeds/videos.xml?channel_id=UCtuTjwLxkSaisPPNA1PpEYQ",

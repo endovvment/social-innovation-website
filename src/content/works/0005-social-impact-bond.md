@@ -14,5 +14,9 @@ cover: /assets/cover-0005.webp
 podcastCover: /assets/story-0005.webp
 podcastAnalysisCover: /assets/analysis-0005.webp
 youtubeId: uWhMvdvUu_E
+ebookStores:
+  - label: 前往 Pubu 購買
+    url: https://www.pubu.com.tw/ebook/714025
+isbn: "978-626-01-7865-9"
 featured: false
 ---

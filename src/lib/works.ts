@@ -3,6 +3,8 @@ import path from "node:path";
 import matter from "gray-matter";
 import { cache } from "react";
 
+export type EbookStore = { label: string; url: string };
+
 export type Work = {
   caseNo: string;
   title: string;
@@ -20,6 +22,7 @@ export type Work = {
   podcastStoryUrl?: string;
   podcastAnalysisUrl?: string;
   ebookUrl?: string;
+  ebookStores?: EbookStore[];
   isbn?: string;
   publishedAt?: string | Date;
   featured?: boolean;
@@ -34,6 +37,12 @@ export const getWorks = cache((): Work[] => {
     .map((file) => matter(fs.readFileSync(path.join(directory, file), "utf8")).data as Work)
     .sort((a, b) => a.caseNo.localeCompare(b.caseNo));
 });
+
+export function getEbookStores({ ebookStores = [], ebookUrl }: Pick<Work, "ebookStores" | "ebookUrl">) {
+  const stores = new Map(ebookStores.map((store) => [store.url, store]));
+  if (ebookUrl && !stores.has(ebookUrl)) stores.set(ebookUrl, { label: "購買電子繪本", url: ebookUrl });
+  return [...stores.values()];
+}
 
 export function formatDate(value: string | Date | undefined) {
   if (!value) return "";

@@ -281,6 +281,8 @@ body:has(.video-dialog[open]) { overflow: hidden; }
 .issue-note { border-top: 2px solid #5579ae; padding: 26px 30px; background: var(--cold); }
 .edition { display: flex; align-items: center; justify-content: space-between; gap: 18px; border-top: 1px solid var(--line); padding-top: 20px; }
 .edition p { color: var(--muted); margin-top: 5px; }
+.ebook-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.ebook-isbn { color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; }
 .share, .platforms { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .share button, .platforms a { border: 1px solid #9caac0; padding: 7px 12px; color: var(--ink-blue); font-size: 16px; font-weight: 690; }
 .share button:hover, .platforms a:hover { background: var(--cold); }

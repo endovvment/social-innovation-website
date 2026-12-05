@@ -1,27 +1,37 @@
 import Link from "next/link";
+import { EbookLinks } from "@/components/ebook-links";
 import { NightSky } from "@/components/night-sky";
+import { site } from "@/config/site";
 import { pageMeta } from "@/lib/meta";
-import { getWorks } from "@/lib/works";
+import { getEbookStores, getWorks } from "@/lib/works";
 
 export const metadata = pageMeta("數位商城", "瀏覽電子繪本出版資訊。公開的購買連結會顯示在相關作品及商城。", "/shop");
 
 export default function ShopPage() {
-  const works = getWorks().filter((work) => work.status === "published");
+  const editions = getWorks().map((work) => ({ work, stores: getEbookStores(work) }))
+    .filter(({ work, stores }) => work.status === "published" || stores.length > 0);
+  const available = editions.some(({ stores }) => stores.length > 0);
   return <>
     <section className="page-mast dark-section sky-banner">
       <NightSky variant="shop" />
       <div className="site-width">
-        <p className="eyebrow">數位商城</p><h1>{works.some((work) => work.ebookUrl) ? "電子繪本" : "電子繪本即將上架"}</h1>
-        <p>電子繪本籌備中。下方可查閱原創作品及已上架的購買資訊。</p>
+        <p className="eyebrow">數位商城</p><h1>{available ? "電子繪本" : "電子繪本即將上架"}</h1>
+        <p>{available ? "選一本原創電子繪本，前往上架平台試閱或購買。" : "可先瀏覽原創作品，購買連結將於上架後公布。"}</p>
       </div>
     </section>
     <section className="site-width section-space">
-      <h2>原創繪本目錄</h2>
-      <div className="shop-list">{works.map((work) => <article key={work.caseNo} className="shop-row">
-        <Link className="shop-work" href={`/works/${work.slug}`}>
-          <span className="mono">CASE {work.caseNo}</span><h3>{work.title}</h3>
-        </Link>
-        {work.ebookUrl ? <a className="button button-ink" href={work.ebookUrl} target="_blank" rel="noopener noreferrer">購買電子繪本</a>
+      <div className="section-heading">
+        <h2>原創繪本目錄</h2>
+        <a className="under-link" href={site.platforms.pubu} target="_blank" rel="noopener noreferrer">逛 Pubu 作者書店</a>
+      </div>
+      <div className="shop-list">{editions.map(({ work, stores }) => <article key={work.caseNo} className="shop-row">
+        <div>
+          <Link className="shop-work" href={`/works/${work.slug}`}>
+            <span className="mono">CASE {work.caseNo}</span><h3>{work.title}</h3>
+          </Link>
+          {work.isbn && <p className="ebook-isbn">eISBN {work.isbn}</p>}
+        </div>
+        {stores.length ? <EbookLinks stores={stores} title={work.title} />
           : <span className="edition-status">籌備中</span>}
       </article>)}</div>
     </section>

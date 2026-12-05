@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CaseCard, TopicList } from "@/components/archive";
+import { EbookLinks } from "@/components/ebook-links";
 import { CaseHeroMotion } from "@/components/motion";
 import { NightSky } from "@/components/night-sky";
 import { TitlePhrases } from "@/components/title-phrases";
@@ -10,7 +11,7 @@ import { VideoGrid } from "@/components/video-grid";
 import { site } from "@/config/site";
 import { getPodcastFeed, getYouTubeFeed, podcastLinks, relatedVideos, videoCard, workWithVideo } from "@/lib/feeds";
 import { pageMeta } from "@/lib/meta";
-import { formatDate, getWorks, type Work } from "@/lib/works";
+import { formatDate, getEbookStores, getWorks, type Work } from "@/lib/works";
 
 type Props = { params: Promise<{ slug: string }> };
 export const revalidate = 3600;
@@ -32,6 +33,7 @@ export default async function WorkPage({ params }: Props) {
   if (!sourceWork) notFound();
   const [videos, podcasts] = await Promise.all([getYouTubeFeed(), getPodcastFeed()]);
   const work = workWithVideo(sourceWork, videos.all);
+  const ebookStores = getEbookStores(work);
   const isPublished = work.status === "published";
   const media = podcastLinks(work, podcasts);
   const publishedAt = work.publishedAt ?? videos.all.find((video) => video.id === work.youtubeId)?.date;
@@ -57,7 +59,7 @@ export default async function WorkPage({ params }: Props) {
     url: new URL(`/works/${slug}`, site.url).href,
     ...(work.cover ? { image: new URL(work.cover, site.url).href } : {}),
     ...(publishedAt && date ? { datePublished: new Date(publishedAt).toISOString() } : {}),
-    ...(work.isbn ? { isbn: work.isbn } : {}),
+    ...(work.isbn ? { isbn: work.isbn, bookFormat: "https://schema.org/EBook" } : {}),
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
@@ -115,10 +117,10 @@ export default async function WorkPage({ params }: Props) {
         </section>
         <section className="content-block edition">
           <div><h2>電子繪本</h2>
-            {!work.ebookUrl && <p>電子繪本籌備中</p>}
-            {work.isbn && <p>ISBN {work.isbn}</p>}
+            {!ebookStores.length && <p>電子繪本籌備中</p>}
+            {work.isbn && <p className="ebook-isbn">eISBN {work.isbn}</p>}
           </div>
-          {work.ebookUrl && <a className="button button-ink" href={work.ebookUrl} target="_blank" rel="noopener noreferrer">購買電子繪本</a>}
+          {ebookStores.length > 0 && <EbookLinks stores={ebookStores} title={work.title} />}
         </section>
         <section className="content-block edition">
           <div><h2>企業與教育授權</h2><p>洽詢活動、教學或公益倡議使用方式。</p></div>

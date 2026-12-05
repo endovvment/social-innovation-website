@@ -40,8 +40,10 @@ podcastAnalysisCover: /assets/analysis-0004.webp
 youtubeId: UncfEbeHLe4
 # podcastStoryUrl: 填正式故事單集網址
 # podcastAnalysisUrl: 填正式解析單集網址
-# ebookUrl: 填實際商品購買網址
-# isbn: "填正式 ISBN"
+# ebookStores:
+#   - label: 前往 Pubu 購買
+#     url: https://www.pubu.com.tw/ebook/714021
+# isbn: "978-626-01-7867-3"
 # publishedAt: "YYYY-MM-DD"
 featured: true
 ---
@@ -50,7 +52,7 @@ featured: true
 - **換封面**。把可公開的 16:9 封面另存為 WebP，長邊約 1,680 像素，放到 `public/assets`。在作品檔填 `cover: /assets/封面檔名.webp`。兩種 Podcast 封面用正方形，對應 `podcastCover` 和 `podcastAnalysisCover`。
 - **填 YouTube**。從觀看網址的 `v=` 後面取 11 個字元，貼到 `youtubeId`。同一作品的故事版或解析版可照 0001 的 `youtubeExtra` 格式填寫。
 - **填 Podcast**。網站用 Apple Podcasts 的單集標題找對應的作品。作品改名時，可保留原本的 `podcastStoryUrl` 和 `podcastAnalysisUrl`，協助比對。目錄查不到單集時，會提供 Apple Podcasts 節目入口。
-- **填電子書**。正式購買網址填 `ebookUrl`。ISBN 以引號括起來。購買按鈕只在有正式網址時出現。
+- **填電子書**。在作品的 `ebookStores` 列出已公開的商品網址和按鈕文字，電子書 ISBN 填在 `isbn` 並以引號括起。部署後商城和作品頁會一起更新。
 - **調整精選**。在作品檔填 `featured: true`。YouTube RSS 暫時取不到時，首頁會選案號最前的一部精選作品。
 
 ## 管理平台與聯絡
