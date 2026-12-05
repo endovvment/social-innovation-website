@@ -337,8 +337,9 @@ async function checkScreenshotPage(page, entry, viewportWidth) {
   assert.equal(metrics.bodySize, viewportWidth === 390 ? 16 : 18, `${entry.path}: body text`);
   const mobile = viewportWidth === 390;
   const home = entry.path === "/";
-  const minimums = mobile ? [home ? 34 : 30, 26, 20] : [home ? 52 : 40, 32, 22];
-  const maximums = mobile ? [home ? 38 : 32, 28, 20] : [home ? 56 : 44, 36, 24];
+  const shopTitleSize = entry.path === "/shop" ? (mobile ? 22 : 26) : undefined;
+  const minimums = mobile ? [home ? 34 : 30, 26, shopTitleSize ?? 20] : [home ? 52 : 40, 32, shopTitleSize ?? 22];
+  const maximums = mobile ? [home ? 38 : 32, 28, shopTitleSize ?? 20] : [home ? 56 : 44, 36, shopTitleSize ?? 24];
   for (const [index, headings] of metrics.headings.entries()) {
     for (const [size, weight] of headings) {
       assert.ok(size >= minimums[index] && size <= maximums[index] && weight === "700",

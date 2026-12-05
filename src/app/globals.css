@@ -350,6 +350,8 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   object-fit: contain; box-shadow: 0 4px 14px #18274225;
 }
 .shop-work-info { display: grid; gap: 4px; }
+.shop-work-info h3 { font-size: 26px; }
+.shop-work-info .ebook-isbn { font-size: 18px; }
 .shop-work:hover h3 { text-decoration: underline; text-underline-offset: 5px; }
 .shop-row .mono { color: var(--ink-blue); }
 .edition-status { color: var(--ink-blue); font-size: 15px; border-left: 1px solid #8c9db5; padding-left: 10px; }
@@ -461,6 +463,8 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   .footer-platforms { grid-row: 2; grid-column: 1 / -1; }
   .footer-observer { grid-row: 1; grid-column: 2; width: 52px; }
   .shop-row { grid-template-columns: minmax(0, 1fr); }
+  .shop-work-info h3 { font-size: 22px; }
+  .shop-work-info .ebook-isbn { font-size: 17px; }
   .shop-row:has(.shop-cover) > :is(.ebook-links, .edition-status) { margin-inline-start: calc(var(--shop-cover-width) + var(--shop-cover-gap)); }
 }
 
