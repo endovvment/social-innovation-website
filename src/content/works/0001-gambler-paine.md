@@ -19,6 +19,7 @@ youtubeExtra:
   - { id: skUUT6iWFfk, title: 解析版 }
 podcastStoryUrl: https://podcasts.apple.com/tw/podcast/id6836434776?i=1000802750722
 podcastAnalysisUrl: https://podcasts.apple.com/tw/podcast/id6836434776?i=1000803546726
+ebookCover: /assets/ebook-0001.webp
 ebookStores:
   - label: 前往 Pubu 購買
     url: https://www.pubu.com.tw/ebook/714008

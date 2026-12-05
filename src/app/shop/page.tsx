@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { EbookLinks } from "@/components/ebook-links";
 import { NightSky } from "@/components/night-sky";
@@ -25,12 +26,15 @@ export default function ShopPage() {
         <a className="under-link" href={site.platforms.pubu} target="_blank" rel="noopener noreferrer">逛 Pubu 作者書店</a>
       </div>
       <div className="shop-list">{editions.map(({ work, stores }) => <article key={work.caseNo} className="shop-row">
-        <div>
-          <Link className="shop-work" href={`/works/${work.slug}`}>
-            <span className="mono">CASE {work.caseNo}</span><h3>{work.title}</h3>
-          </Link>
-          {work.isbn && <p className="ebook-isbn">eISBN {work.isbn}</p>}
-        </div>
+        <Link className="shop-work" href={`/works/${work.slug}`}>
+          {work.ebookCover && <Image className="shop-cover" src={work.ebookCover} alt="" width={350} height={560}
+            sizes="(max-width: 879px) 88px, (max-width: 1319px) 10vw, 132px" />}
+          <div className="shop-work-info">
+            <p className="mono">CASE {work.caseNo}</p>
+            <h3>{work.title}</h3>
+            {work.isbn && <p className="ebook-isbn">eISBN {work.isbn}</p>}
+          </div>
+        </Link>
         {stores.length ? <EbookLinks stores={stores} title={work.title} />
           : <span className="edition-status">籌備中</span>}
       </article>)}</div>
