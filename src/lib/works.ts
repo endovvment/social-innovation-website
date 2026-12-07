@@ -23,6 +23,7 @@ export type Work = {
   podcastAnalysisUrl?: string;
   ebookUrl?: string;
   ebookCover?: string;
+  kindleCoverBaseline?: string;
   ebookStores?: EbookStore[];
   isbn?: string;
   publishedAt?: string | Date;

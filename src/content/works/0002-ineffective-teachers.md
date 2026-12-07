@@ -15,7 +15,8 @@ podcastCover: /assets/story-0002.webp
 podcastAnalysisCover: /assets/analysis-0002.webp
 youtubeId: Zgyp6iwoDZc
 podcastStoryUrl: https://podcasts.apple.com/tw/podcast/id6836434776?i=1000803740717
-ebookCover: /assets/ebook-0002.webp
+ebookCover: /assets/ebook-0002-v2.webp
+kindleCoverBaseline: "acdc52cdf0980a43fc5d870d74648b3759d8c7866f559d7d947ab8b365ded393"
 ebookStores:
   - label: 前往 Pubu 購買
     url: https://www.pubu.com.tw/ebook/714013

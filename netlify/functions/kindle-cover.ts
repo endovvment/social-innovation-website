@@ -8,17 +8,22 @@ export default async function kindleCover(request: Request, context: { deploy: {
   const params = new URL(request.url).searchParams;
   const asin = params.get("asin") ?? "";
   const fallback = params.get("fallback") ?? "";
-  if (!kindleAsinPattern.test(asin) || !/^\/assets\/[\w-]+\.(?:webp|png|jpe?g)$/i.test(fallback)) {
+  const baseline = params.get("baseline");
+  if (!kindleAsinPattern.test(asin) || !/^\/assets\/[\w-]+\.(?:webp|png|jpe?g)$/i.test(fallback) ||
+      (baseline !== null && !/^[a-f0-9]{64}$/.test(baseline))) {
     return new Response(null, { status: 400 });
   }
 
   try {
     const store = kindleCoverStore(context.deploy.context);
-    const cover = await store.getWithMetadata(asin, { type: "arrayBuffer", etag: request.headers.get("if-none-match") ?? undefined });
-    if (cover) {
+    const etag = request.headers.get("if-none-match") ?? undefined;
+    // When the publisher has just replaced the local cover, compare the stored Kindle revision before honoring the browser cache.
+    const cover = await store.getWithMetadata(asin, { type: "arrayBuffer", etag: baseline ? undefined : etag });
+    const hash = cover?.metadata?.hash;
+    if (cover && (!baseline || (typeof hash === "string" && hash !== baseline))) {
       const headers = new Headers({ "Cache-Control": "public, max-age=0, must-revalidate", "Content-Type": "image/jpeg" });
       if (cover.etag) headers.set("ETag", cover.etag);
-      if (!cover.data) return new Response(null, { status: 304, headers });
+      if (!cover.data || (cover.etag && cover.etag === etag)) return new Response(null, { status: 304, headers });
       return new Response(request.method === "HEAD" ? null : cover.data, { headers });
     }
   } catch (error) {

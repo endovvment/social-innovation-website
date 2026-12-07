@@ -13,10 +13,12 @@ export default function ShopPage() {
   const editions = getWorks().map((work) => {
     const stores = getEbookStores(work);
     const asin = kindleAsin(stores.map(({ url }) => url));
-    const syncedCover = process.env.NETLIFY === "true" && asin && work.ebookCover
-      ? `/.netlify/functions/kindle-cover?${new URLSearchParams({ asin, fallback: work.ebookCover })}`
-      : undefined;
-    return { work, stores, cover: syncedCover ?? work.ebookCover, synced: !!syncedCover };
+    if (process.env.NETLIFY === "true" && asin && work.ebookCover) {
+      const params = new URLSearchParams({ asin, fallback: work.ebookCover });
+      if (work.kindleCoverBaseline) params.set("baseline", work.kindleCoverBaseline);
+      return { work, stores, cover: `/.netlify/functions/kindle-cover?${params}`, synced: true };
+    }
+    return { work, stores, cover: work.ebookCover, synced: false };
   })
     .filter(({ work, stores }) => work.status === "published" || stores.length > 0);
   const available = editions.some(({ stores }) => stores.length > 0);

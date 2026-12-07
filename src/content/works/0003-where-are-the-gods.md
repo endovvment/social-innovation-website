@@ -14,10 +14,12 @@ cover: /assets/cover-0003.webp
 podcastCover: /assets/story-0003.webp
 podcastAnalysisCover: /assets/analysis-0003.webp
 youtubeId: HSEmTmIaAeU
-ebookCover: /assets/ebook-0003.webp
+ebookCover: /assets/ebook-0003-v2.webp
 ebookStores:
   - label: 前往 Pubu 購買
     url: https://www.pubu.com.tw/ebook/714020
+  - label: 前往 Kindle 購買
+    url: https://www.amazon.com/dp/B0HV59G26M
 isbn: "978-626-01-7869-7"
 featured: false
 ---
