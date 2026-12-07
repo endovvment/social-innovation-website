@@ -1,0 +1,2 @@
+[functions."sync-kindle-covers"]
+  external_node_modules = ["sharp"]

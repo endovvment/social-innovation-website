@@ -3,13 +3,21 @@ import Link from "next/link";
 import { EbookLinks } from "@/components/ebook-links";
 import { NightSky } from "@/components/night-sky";
 import { site } from "@/config/site";
+import { kindleAsin } from "@/lib/kindle-cover";
 import { pageMeta } from "@/lib/meta";
 import { getEbookStores, getWorks } from "@/lib/works";
 
 export const metadata = pageMeta("數位商城", "瀏覽電子繪本出版資訊。公開的購買連結會顯示在相關作品及商城。", "/shop");
 
 export default function ShopPage() {
-  const editions = getWorks().map((work) => ({ work, stores: getEbookStores(work) }))
+  const editions = getWorks().map((work) => {
+    const stores = getEbookStores(work);
+    const asin = kindleAsin(stores.map(({ url }) => url));
+    const syncedCover = process.env.NETLIFY === "true" && asin && work.ebookCover
+      ? `/.netlify/functions/kindle-cover?${new URLSearchParams({ asin, fallback: work.ebookCover })}`
+      : undefined;
+    return { work, stores, cover: syncedCover ?? work.ebookCover, synced: !!syncedCover };
+  })
     .filter(({ work, stores }) => work.status === "published" || stores.length > 0);
   const available = editions.some(({ stores }) => stores.length > 0);
   return <>
@@ -25,9 +33,9 @@ export default function ShopPage() {
         <h2>原創繪本目錄</h2>
         <a className="under-link" href={site.platforms.pubu} target="_blank" rel="noopener noreferrer">逛 Pubu 作者書店</a>
       </div>
-      <div className="shop-list">{editions.map(({ work, stores }) => <article key={work.caseNo} className="shop-row">
+      <div className="shop-list">{editions.map(({ work, stores, cover, synced }) => <article key={work.caseNo} className="shop-row">
         <Link className="shop-work" href={`/works/${work.slug}`}>
-          {work.ebookCover && <Image className="shop-cover" src={work.ebookCover} alt="" width={350} height={560}
+          {cover && <Image className="shop-cover" src={cover} alt="" width={350} height={560} unoptimized={synced}
             sizes="(max-width: 879px) 88px, (max-width: 1319px) 10vw, 132px" />}
           <div className="shop-work-info">
             <p className="mono">CASE {work.caseNo}</p>
