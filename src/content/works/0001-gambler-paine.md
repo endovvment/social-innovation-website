@@ -23,6 +23,8 @@ ebookCover: /assets/ebook-0001.webp
 ebookStores:
   - label: 前往 Pubu 購買
     url: https://www.pubu.com.tw/ebook/714008
+  - label: 前往 Kindle 購買
+    url: https://www.amazon.com/dp/B0GX2ZQN69
 isbn: "978-626-01-7873-4"
 featured: true
 ---
