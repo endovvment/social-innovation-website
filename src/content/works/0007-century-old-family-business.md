@@ -14,7 +14,7 @@ cover: /assets/cover-0007.webp
 podcastCover: /assets/story-0007.webp
 podcastAnalysisCover: /assets/analysis-0007.webp
 youtubeId: 0hG1DK2DbPA
-ebookCover: /assets/ebook-0007.webp
+ebookCover: /assets/ebook-0007-v2.webp
 ebookStores:
   - label: 前往 Pubu 購買
     url: https://www.pubu.com.tw/ebook/714032
