@@ -74,7 +74,11 @@ async function checkNavigation(page) {
   await page.getByRole("button", { name: "清除篩選" }).click();
   await page.getByRole("status").filter({ hasText: "10 部作品" }).waitFor();
   await page.getByLabel("案號排序").selectOption("desc");
-  await page.locator(".archive-item").first().getByRole("heading", { name: "被偷走的聲音" }).waitFor();
+  await page.locator(".archive-item").first().getByRole("heading", { name: works.at(-1).title }).waitFor();
+  const caseTen = page.getByRole("link", { name: "打開案件 0010：魔鬼的化身" });
+  await caseTen.getByRole("heading", { name: "魔鬼的化身" }).waitFor();
+  assert.equal(await caseTen.getAttribute("href"), "/works/the-devil-incarnate");
+  assert.equal(await caseTen.locator("img").count(), 1);
   await page.getByRole("link", { name: "打開案件 0001：賭徒潘恩" }).click();
   await page.waitForURL("**/works/gambler-paine");
   assert.ok(!(await page.locator("iframe").count()), "YouTube iframe must wait for a click");

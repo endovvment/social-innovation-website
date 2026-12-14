@@ -14,6 +14,9 @@ const config: NextConfig = {
     ],
   },
   outputFileTracingIncludes: { "/*": ["./src/content/works/*.md"] },
+  async redirects() {
+    return [{ source: "/works/stolen-voice", destination: "/works/the-devil-incarnate", permanent: true }];
+  },
   async headers() {
     return [{
       source: "/:path*",
