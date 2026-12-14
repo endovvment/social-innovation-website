@@ -1,12 +1,14 @@
 ---
 caseNo: "0010"
-title: 被偷走的聲音
+title: 魔鬼的化身
 slug: stolen-voice
 status: in-production
 topics: [AI 詐騙, 數位信任]
-tagline: 當熟悉的聲音也可能被冒用，我們要如何建立信任？
+tagline: 當視訊裡的至親也能被偽造，我們還能相信什麼？
 synopsis: |-
-  一部以 AI 詐騙和數位信任為題的原創作品，現正創作中。
-issueNote: 當聲音可以被仿造，身份與信任還能透過哪些方式確認？
+  一通凌晨的視訊電話，讓阿蘭以為兒子遭到綁架。為了籌措贖金，她動用了畢生積蓄，也一步步落入詐騙集團以 AI 深偽技術設下的騙局。
+issueNote: 當影像與聲音都能被仿造，我們可以如何確認身分與保護彼此的信任？
+youtubeId: hSbNy1vqa4M
+publishedAt: "2026-12-13T09:30:29Z"
 featured: false
 ---

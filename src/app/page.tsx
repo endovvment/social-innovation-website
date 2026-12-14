@@ -10,7 +10,7 @@ import { getYouTubeFeed, videoCard, workWithVideo, youtubeThumbnail } from "@/li
 import { pageMeta } from "@/lib/meta";
 import { getWorks } from "@/lib/works";
 
-export const revalidate = 3600;
+export const revalidate = 900;
 export const metadata = pageMeta("地球案件檔案館", site.description, "/");
 
 export default async function Home() {

@@ -25,7 +25,7 @@ async function snapshotDirectory() {
   }
 }
 
-export function createFeedSnapshot<T>(tag: string, url: string, fetchSource: (previous?: T) => Promise<T>) {
+export function createFeedSnapshot<T>(tag: string, url: string, fetchSource: (previous?: T) => Promise<T>, interval = FEED_INTERVAL) {
   let directory: Promise<string> | undefined;
   let pending: Promise<T> | undefined;
   let memory: Snapshot<T> | undefined;
@@ -79,9 +79,9 @@ export function createFeedSnapshot<T>(tag: string, url: string, fetchSource: (pr
   const refresh = () => pending ??= update().finally(() => { pending = undefined; });
   const cached = unstable_cache(async () => {
     const previous = await read();
-    if (previous && Date.now() - previous.updatedAt < FEED_INTERVAL * 1000) return previous.data;
+    if (previous && Date.now() - previous.updatedAt < interval * 1000) return previous.data;
     return refresh();
-  }, [tag, url], { tags: [tag], revalidate: FEED_INTERVAL });
+  }, [tag, url, String(interval)], { tags: [tag], revalidate: interval });
 
   return {
     async get() {

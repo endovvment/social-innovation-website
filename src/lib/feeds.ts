@@ -118,7 +118,7 @@ async function fetchPodcasts(previous?: PodcastCatalogue): Promise<PodcastCatalo
   };
 }
 
-const youtube = createFeedSnapshot(YOUTUBE_FEED_TAG, site.feeds.youtube, fetchYouTube);
+const youtube = createFeedSnapshot(YOUTUBE_FEED_TAG, site.feeds.youtube, fetchYouTube, 900);
 const podcasts = createFeedSnapshot(PODCAST_FEED_TAG, site.feeds.podcast, fetchPodcasts);
 
 export function refreshMediaFeeds() {
@@ -138,11 +138,17 @@ function findWork(title: string) {
 export const getYouTubeFeed = cache(async () => {
   const data = await youtube.get();
   const existingIds = new Map<string, Work>();
+  const caseNumbers = new Map<string, Work>();
   for (const work of getWorks()) {
+    caseNumbers.set(work.caseNo, work);
     if (work.youtubeId) existingIds.set(work.youtubeId, work);
     for (const extra of work.youtubeExtra ?? []) if (!existingIds.has(extra.id)) existingIds.set(extra.id, work);
   }
-  const match = (video: Video): YouTubeItem => ({ ...video, work: existingIds.get(video.id) ?? findWork(video.title) });
+  const match = (video: Video): YouTubeItem => {
+    const caseNumber = video.title.normalize("NFKC").match(/^地球案件編號\s*(\d{1,4})(?!\d)/u)?.[1];
+    const caseWork = caseNumber ? caseNumbers.get(caseNumber.padStart(4, "0")) : undefined;
+    return { ...video, work: existingIds.get(video.id) ?? caseWork ?? findWork(video.title) };
+  };
   const latest = (data?.latest ?? []).map(match);
   const all = [...latest, ...(data?.history ?? []).map(match)];
   all.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
