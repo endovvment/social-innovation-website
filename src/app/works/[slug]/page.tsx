@@ -116,11 +116,14 @@ export default async function WorkPage({ params }: Props) {
           <p className="eyebrow">社會議題</p><h2>這個故事想問什麼？</h2><p>{work.issueNote}</p>
         </section>
         <section className="content-block edition">
-          <div><h2>電子繪本</h2>
-            {!ebookStores.length && <p>電子繪本籌備中</p>}
-            {work.isbn && <p className="ebook-isbn">eISBN {work.isbn}</p>}
+          <div className="edition-book">
+            {work.ebookCover && <Image src={work.ebookCover} width={88} height={132} alt={`《${work.title}》電子書封面`} />}
+            <div><h2>電子繪本</h2>
+              {!ebookStores.length && <p>電子繪本籌備中</p>}
+              {work.isbn && <p className="ebook-isbn">eISBN {work.isbn}</p>}
+            </div>
           </div>
-          {ebookStores.length > 0 && <EbookLinks stores={ebookStores} title={work.title} />}
+          {ebookStores.length > 0 && <EbookLinks caseNo={work.caseNo} stores={ebookStores} title={work.title} />}
         </section>
         <section className="content-block edition">
           <div><h2>企業與教育授權</h2><p>洽詢活動、教學或公益倡議使用方式。</p></div>

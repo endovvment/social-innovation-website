@@ -18,6 +18,8 @@ ebookCover: /assets/ebook-0008-v2.webp
 ebookStores:
   - label: 前往 Pubu 購買
     url: https://www.pubu.com.tw/ebook/714033
+  - label: 前往 BOOK☆WALKER 購買
+    url: https://www.bookwalker.com.tw/product/317531
 isbn: "978-626-01-7847-5"
 featured: false
 ---

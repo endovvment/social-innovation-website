@@ -37,7 +37,7 @@ export default function ShopPage() {
       </div>
       <div className="shop-list">{editions.map(({ work, stores, cover, synced }) => <article key={work.caseNo} className="shop-row">
         <Link className="shop-work" href={`/works/${work.slug}`}>
-          {cover && <Image className="shop-cover" src={cover} alt="" width={350} height={560} unoptimized={synced}
+          {cover && <Image className="shop-cover" src={cover} alt={`《${work.title}》電子書封面`} width={350} height={560} unoptimized={synced}
             sizes="(max-width: 879px) 88px, (max-width: 1319px) 10vw, 132px" />}
           <div className="shop-work-info">
             <p className="mono">CASE {work.caseNo}</p>
@@ -45,7 +45,7 @@ export default function ShopPage() {
             {work.isbn && <p className="ebook-isbn">eISBN {work.isbn}</p>}
           </div>
         </Link>
-        {stores.length ? <EbookLinks stores={stores} title={work.title} />
+        {stores.length ? <EbookLinks caseNo={work.caseNo} stores={stores} title={work.title} />
           : <span className="edition-status">籌備中</span>}
       </article>)}</div>
     </section>

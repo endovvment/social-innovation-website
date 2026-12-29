@@ -22,6 +22,8 @@ ebookStores:
     url: https://www.pubu.com.tw/ebook/714013
   - label: 前往 Kindle 購買
     url: https://www.amazon.com/dp/B0H37Z2MJ2
+  - label: 前往 BOOK☆WALKER 購買
+    url: https://www.bookwalker.com.tw/product/317522
 isbn: "978-626-01-7871-0"
 featured: false
 ---

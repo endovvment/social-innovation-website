@@ -14,10 +14,12 @@ cover: /assets/cover-0007.webp
 podcastCover: /assets/story-0007.webp
 podcastAnalysisCover: /assets/analysis-0007.webp
 youtubeId: 0hG1DK2DbPA
-ebookCover: /assets/ebook-0007-v2.webp
+ebookCover: /assets/ebook-0007-bw.jpg
 ebookStores:
   - label: 前往 Pubu 購買
     url: https://www.pubu.com.tw/ebook/714032
+  - label: 前往 BOOK☆WALKER 購買
+    url: https://www.bookwalker.com.tw/product/317530
 isbn: "978-626-01-7832-1"
 featured: false
 ---

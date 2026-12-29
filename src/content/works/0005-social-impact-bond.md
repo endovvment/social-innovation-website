@@ -18,6 +18,10 @@ ebookCover: /assets/ebook-0005-v2.webp
 ebookStores:
   - label: 前往 Pubu 購買
     url: https://www.pubu.com.tw/ebook/714025
+  - label: 前往 Kindle 購買
+    url: https://www.amazon.com/dp/B0HVVZR3L7
+  - label: 前往 BOOK☆WALKER 購買
+    url: https://www.bookwalker.com.tw/product/317528
 isbn: "978-626-01-7865-9"
 featured: false
 ---

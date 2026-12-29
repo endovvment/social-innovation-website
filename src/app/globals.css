@@ -281,7 +281,18 @@ body:has(.video-dialog[open]) { overflow: hidden; }
 .issue-note { border-top: 2px solid #5579ae; padding: 26px 30px; background: var(--cold); }
 .edition { display: flex; align-items: center; justify-content: space-between; gap: 18px; border-top: 1px solid var(--line); padding-top: 20px; }
 .edition p { color: var(--muted); margin-top: 5px; }
-.ebook-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.ebook-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; min-width: 0; }
+.ebook-links .button { padding-inline: 15px; max-width: 100%; }
+.shop-row .ebook-links { max-width: min(58vw, 740px); justify-self: end; }
+.edition-book { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.edition-book img { width: 88px; height: auto; }
+@media (min-width: 800px) and (max-width: 999px) {
+  .edition:has(.edition-book) { flex-direction: column; align-items: stretch; }
+}
+@media (min-width: 800px) and (max-width: 1139px) {
+  .shop-row .ebook-links, .edition .ebook-links { flex-direction: column; align-items: stretch; }
+  .ebook-links .button { width: 100%; }
+}
 .ebook-isbn { color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; }
 .share, .platforms { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .share button, .platforms a { border: 1px solid #9caac0; padding: 7px 12px; color: var(--ink-blue); font-size: 16px; font-weight: 690; }
@@ -346,7 +357,7 @@ body:has(.video-dialog[open]) { overflow: hidden; }
 }
 .shop-work { display: flex; align-items: center; gap: var(--shop-cover-gap); width: fit-content; max-width: 100%; }
 .shop-cover {
-  display: block; flex: none; width: var(--shop-cover-width); height: auto; aspect-ratio: 5 / 8;
+  display: block; flex: none; width: var(--shop-cover-width); height: auto; aspect-ratio: auto;
   object-fit: contain; box-shadow: 0 4px 14px #18274225;
 }
 .shop-work-info { display: grid; gap: 4px; }
@@ -464,8 +475,14 @@ body:has(.video-dialog[open]) { overflow: hidden; }
   .footer-observer { grid-row: 1; grid-column: 2; width: 52px; }
   .shop-row { grid-template-columns: minmax(0, 1fr); }
   .shop-work-info h3 { font-size: 22px; }
-  .shop-work-info .ebook-isbn { font-size: 17px; }
-  .shop-row:has(.shop-cover) > :is(.ebook-links, .edition-status) { margin-inline-start: calc(var(--shop-cover-width) + var(--shop-cover-gap)); }
+  .shop-row .ebook-links { max-width: none; }
+  .ebook-links { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ebook-links .button { width: 100%; font-size: 15px; padding-inline: 4px; }
+  .ebook-links .button:only-child, .ebook-links .button:nth-child(n+3),
+  .ebook-links:has(.button:nth-child(-n+2):not([href*="pubu.com.tw"], [href*="amazon.com"])) .button { grid-column: 1 / -1; }
+  .edition-book { flex-shrink: 1; gap: 12px; }
+  .edition-book img { width: 76px; }
+  .edition-book .ebook-isbn, .shop-work-info .ebook-isbn { font-size: clamp(14px, 4.36vw, 17px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

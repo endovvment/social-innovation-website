@@ -19,11 +19,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     "@context": "https://schema.org", "@type": "Organization", name: site.name,
     alternateName: site.englishName, url: site.url, logo: new URL("/assets/observer-badge.png", site.url).href,
     founder: { "@type": "Person", name: site.founder },
-    sameAs: [site.platforms.youtube, site.platforms.apple, ...(site.showSocial ? site.social.map(({ url }) => url) : [])],
+    sameAs: [site.platforms.youtube, site.platforms.apple, site.platforms.pubu, ...(site.showSocial ? site.social.map(({ url }) => url) : [])],
+  };
+  const website = {
+    "@context": "https://schema.org", "@type": "WebSite", name: site.name,
+    alternateName: "地球案件檔案館", url: site.url,
   };
   return <html lang="zh-Hant-TW">
     <body>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organisation).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website).replace(/</g, "\\u003c") }} />
       <Shell>{children}</Shell>
       <ScrollMotion />
     </body>

@@ -11,7 +11,7 @@ import { pageMeta } from "@/lib/meta";
 import { getWorks } from "@/lib/works";
 
 export const revalidate = 900;
-export const metadata = pageMeta("地球案件檔案館", site.description, "/");
+export const metadata = pageMeta(`${site.name}｜地球案件檔案館`, site.description, "/");
 
 export default async function Home() {
   const videos = await getYouTubeFeed();

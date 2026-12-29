@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  env: { NEXT_PUBLIC_STORE_SYNC: String(process.env.NETLIFY === "true") },
   poweredByHeader: false,
   agentRules: false,
   devIndicators: false,
