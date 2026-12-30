@@ -17,6 +17,7 @@ export async function GET(request: Request) {
   if (youtube.status === "fulfilled") {
     revalidateTag(YOUTUBE_FEED_TAG, { expire: 0 });
     revalidatePath("/works");
+    revalidatePath("/sitemap.xml");
   }
   if (podcasts.status === "fulfilled") {
     revalidateTag(PODCAST_FEED_TAG, { expire: 0 });

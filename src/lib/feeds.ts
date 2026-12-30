@@ -1,12 +1,10 @@
 import { cache } from "react";
-import { XMLParser, XMLValidator } from "fast-xml-parser";
+import { readChannel, isYouTubeShort } from "./channel-feed";
+import { archiveWorks, videoIdPattern, type Video } from "./video-cases";
 import { site } from "@/config/site";
 import { createFeedSnapshot } from "@/lib/feed-snapshot";
 import { formatDate, getWorks, type DisplayWork, type Work } from "@/lib/works";
 
-type XmlValue = string | Record<string, unknown> | undefined;
-type FeedItem = Record<string, XmlValue>;
-type Video = { id: string; title: string; date?: string; isShort?: boolean };
 export type YouTubeItem = Video & { work?: Work };
 type VideoCatalogue = { latest: Video[]; history: Video[] };
 type AppleItem = {
@@ -18,17 +16,9 @@ type EpisodeRecord = {
 };
 type PodcastCatalogue = { cover?: string; episodes: EpisodeRecord[] };
 
-export const YOUTUBE_FEED_TAG = "youtube-channel-v1";
+export const YOUTUBE_FEED_TAG = "youtube-channel-v2";
 export const PODCAST_FEED_TAG = "apple-podcasts-v1";
-const videoIdPattern = /^[\w-]{11}$/;
 const appleCoverHost = /^is\d+(?:-ssl)?\.mzstatic\.com$/;
-const parser = new XMLParser({
-  ignoreAttributes: false,
-  parseTagValue: false,
-  processEntities: false,
-  isArray: (name) => name === "entry",
-});
-
 async function requestFeed(url: string) {
   const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5000) });
   if (!response.ok || Number(response.headers.get("content-length")) > 2_000_000) throw new Error("Media feed unavailable");
@@ -37,36 +27,9 @@ async function requestFeed(url: string) {
   return body;
 }
 
-function text(value: XmlValue) {
-  const content = typeof value === "string" ? value : value?.["#text"];
-  const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
-  return typeof content === "string"
-    ? content.trim().replace(/&(amp|lt|gt|quot|apos);/g, (_, key: string) => entities[key])
-    : "";
-}
-
-async function isYouTubeShort(id: string): Promise<boolean | undefined> {
-  try {
-    const response = await fetch(`https://www.youtube.com/shorts/${id}`, {
-      method: "HEAD", redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(3500),
-    });
-    if (response.status === 200) return true;
-    if (response.status >= 300 && response.status < 400) return false;
-  } catch { /* an unknown result can still be shown as a regular video */ }
-}
-
 async function fetchYouTube(previous?: VideoCatalogue): Promise<VideoCatalogue> {
   const xml = await requestFeed(site.feeds.youtube);
-  if (XMLValidator.validate(xml) !== true) throw new Error("Invalid YouTube feed");
-  const data = parser.parse(xml) as { feed?: { entry?: FeedItem[] } };
-  const entries = new Map<string, Video>();
-  for (const entry of data.feed?.entry ?? []) {
-    const id = text(entry["yt:videoId"]);
-    const title = text(entry.title);
-    const date = text(entry.published);
-    if (videoIdPattern.test(id) && title && Number.isFinite(Date.parse(date))) entries.set(id, { id, title, date });
-  }
-  if (!entries.size) throw new Error("No usable videos in the YouTube feed");
+  const entries = readChannel(xml);
   const known = new Map([...(previous?.latest ?? []), ...(previous?.history ?? [])].map((video) => [video.id, video]));
   const latest = await Promise.all([...entries.values()].map(async (video) => ({
     ...video,
@@ -127,19 +90,35 @@ export function refreshMediaFeeds() {
 
 const normalise = (value: string) => value.normalize("NFKC").toLowerCase().replace(/[\p{P}\s]/gu, "");
 
-const getWorkTitles = cache(() => getWorks().map((work) => ({ work, title: normalise(work.title) }))
-  .filter(({ title }) => title).sort((a, b) => b.title.length - a.title.length));
+const workTitles = (works: Work[]) => works.map((work) => ({ work, title: normalise(work.title) }))
+  .filter(({ title }) => title).sort((a, b) => b.title.length - a.title.length);
 
-function findWork(title: string) {
+function findWork(title: string, titles: ReturnType<typeof workTitles>) {
   const value = normalise(title);
-  return getWorkTitles().find((item) => value.includes(item.title))?.work;
+  return titles.find((item) => value.includes(item.title))?.work;
+}
+
+async function savedVideos(): Promise<Video[]> {
+  if (process.env.NETLIFY !== "true") return [];
+  try {
+    const res = await fetch(new URL("/.netlify/functions/video-archive", site.url), {
+      next: { revalidate: 900, tags: [YOUTUBE_FEED_TAG] }, signal: AbortSignal.timeout(3500),
+    });
+    if (!res.ok) return [];
+    const rows = await res.json();
+    return Array.isArray(rows) ? rows.filter(v => v && typeof v.title === "string" && videoIdPattern.test(v.id)) : [];
+  } catch { return []; }
 }
 
 export const getYouTubeFeed = cache(async () => {
-  const data = await youtube.get();
+  const [data, saved] = await Promise.all([youtube.get(), savedVideos()]);
+  const byId = new Map([...saved, ...(data?.history ?? []), ...(data?.latest ?? [])].map(v => [v.id, v]));
+  const videos = [...byId.values()].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  const works = archiveWorks(getWorks(), videos);
+  const titles = workTitles(works);
   const existingIds = new Map<string, Work>();
   const caseNumbers = new Map<string, Work>();
-  for (const work of getWorks()) {
+  for (const work of works) {
     caseNumbers.set(work.caseNo, work);
     if (work.youtubeId) existingIds.set(work.youtubeId, work);
     for (const extra of work.youtubeExtra ?? []) if (!existingIds.has(extra.id)) existingIds.set(extra.id, work);
@@ -147,17 +126,17 @@ export const getYouTubeFeed = cache(async () => {
   const match = (video: Video): YouTubeItem => {
     const caseNumber = video.title.normalize("NFKC").match(/^地球案件編號\s*(\d{1,4})(?!\d)/u)?.[1];
     const caseWork = caseNumber ? caseNumbers.get(caseNumber.padStart(4, "0")) : undefined;
-    return { ...video, work: existingIds.get(video.id) ?? caseWork ?? findWork(video.title) };
+    return { ...video, work: existingIds.get(video.id) ?? caseWork ?? findWork(video.title, titles) };
   };
-  const latest = (data?.latest ?? []).map(match);
-  const all = [...latest, ...(data?.history ?? []).map(match)];
-  all.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-  return { latest, all };
+  const all = videos.map(match);
+  const latest = data?.latest.length ? data.latest.map(match) : all.slice(0, 15);
+  return { latest, all, works };
 });
 
 export const getPodcastFeed = cache(async () => {
-  const data = await podcasts.get();
-  const entries = data?.episodes ?? getWorks().flatMap((work): EpisodeRecord[] => [
+  const [data, { works }] = await Promise.all([podcasts.get(), getYouTubeFeed()]);
+  const titles = workTitles(works);
+  const entries = data?.episodes ?? works.flatMap((work): EpisodeRecord[] => [
     ...(appleEpisodeUrl(work.podcastStoryUrl) ? [{ title: work.title, kind: "story", url: appleEpisodeUrl(work.podcastStoryUrl)! } as const] : []),
     ...(appleEpisodeUrl(work.podcastAnalysisUrl) ? [{ title: `${work.title}：議題解析`, kind: "analysis", url: appleEpisodeUrl(work.podcastAnalysisUrl)! } as const] : []),
   ]);
@@ -165,20 +144,20 @@ export const getPodcastFeed = cache(async () => {
     cover: data?.cover ?? "/assets/observer-badge.png",
     episodes: entries.map((episode) => ({
       ...episode,
-      work: getWorks().find((work) => [work.podcastStoryUrl, work.podcastAnalysisUrl]
-        .some((link) => appleEpisodeUrl(link) === episode.url)) ?? findWork(episode.title),
+      work: works.find((work) => [work.podcastStoryUrl, work.podcastAnalysisUrl]
+        .some((link) => appleEpisodeUrl(link) === episode.url)) ?? findWork(episode.title, titles),
     })),
   };
 });
 
 export function podcastLinks(work: Work, { episodes }: Awaited<ReturnType<typeof getPodcastFeed>>) {
   const matches = episodes.filter((episode) => episode.work?.caseNo === work.caseNo);
-  const storyEpisode = matches.find((episode) => episode.kind === "story");
-  const analysisEpisode = matches.find((episode) => episode.kind === "analysis");
+  const story = appleEpisodeUrl(work.podcastStoryUrl) ?? matches.find((episode) => episode.kind === "story")?.url;
+  const analysis = appleEpisodeUrl(work.podcastAnalysisUrl) ?? matches.find((episode) => episode.kind === "analysis")?.url;
   return {
-    story: storyEpisode?.url ?? site.platforms.apple,
-    analysis: analysisEpisode?.url ?? site.platforms.apple,
-    hasEpisodes: !!(storyEpisode || analysisEpisode),
+    story: story ?? site.platforms.apple,
+    analysis: analysis ?? site.platforms.apple,
+    hasEpisodes: !!(story || analysis),
   };
 }
 

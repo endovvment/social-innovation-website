@@ -14,7 +14,8 @@ import { pageMeta } from "@/lib/meta";
 import { formatDate, getEbookStores, getWorks, type Work } from "@/lib/works";
 
 type Props = { params: Promise<{ slug: string }> };
-export const revalidate = 3600;
+export const revalidate = 900;
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return getWorks().map(({ slug }) => ({ slug }));
@@ -22,16 +23,17 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const work = getWorks().find((item) => item.slug === slug);
+  const work = (await getYouTubeFeed()).works.find((item) => item.slug === slug);
   if (!work) return {};
   return pageMeta(work.title, work.tagline, `/works/${slug}`, work.cover);
 }
 
 export default async function WorkPage({ params }: Props) {
   const { slug } = await params;
-  const sourceWork = getWorks().find((item) => item.slug === slug);
+  const videos = await getYouTubeFeed();
+  const sourceWork = videos.works.find((item) => item.slug === slug);
   if (!sourceWork) notFound();
-  const [videos, podcasts] = await Promise.all([getYouTubeFeed(), getPodcastFeed()]);
+  const podcasts = await getPodcastFeed();
   const work = workWithVideo(sourceWork, videos.all);
   const ebookStores = getEbookStores(work);
   const isPublished = work.status === "published";
@@ -55,7 +57,14 @@ export default async function WorkPage({ params }: Props) {
   const schema = {
     "@context": "https://schema.org", "@type": work.isbn ? "Book" : "CreativeWork",
     name: work.title, description: work.tagline, inLanguage: "zh-Hant-TW",
-    creator: { "@type": "Organization", name: site.name },
+    creator: { "@type": "Organization", "@id": new URL("/#organization", site.url).href, name: site.name },
+    isPartOf: { "@id": new URL("/#website", site.url).href },
+    about: work.topics.map(name => ({ "@type": "Thing", name })),
+    ...(work.youtubeId && work.cover && date && publishedAt ? { video: {
+      "@type": "VideoObject", name: work.title, description: work.synopsis || work.tagline,
+      thumbnailUrl: new URL(work.cover, site.url).href, uploadDate: new Date(publishedAt).toISOString(),
+      embedUrl: `https://www.youtube-nocookie.com/embed/${work.youtubeId}`,
+    } } : {}),
     url: new URL(`/works/${slug}`, site.url).href,
     ...(work.cover ? { image: new URL(work.cover, site.url).href } : {}),
     ...(publishedAt && date ? { datePublished: new Date(publishedAt).toISOString() } : {}),
@@ -84,16 +93,16 @@ export default async function WorkPage({ params }: Props) {
         <TopicList topics={work.topics} />
         {date && <p className="case-date">發布於 {date}</p>}
         <nav aria-label="作品段落">
-          <a href="#story">故事簡介</a>
+          {work.synopsis && <a href="#story">故事簡介</a>}
           {work.youtubeId && <a href="#watch">影音繪本</a>}
-          <a href="#issue">社會議題</a>
+          {work.issueNote && <a href="#issue">社會議題</a>}
         </nav>
       </aside>
       <article className="case-body">
-        <section id="story" className="reading-block">
+        {work.synopsis && <section id="story" className="reading-block">
           <h2>故事簡介</h2>
           {work.synopsis.split(/\n\s*\n/).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        </section>
+        </section>}
         {work.youtubeId && <section id="watch" className="content-block">
           <h2>觀看影音繪本</h2><LiteVideo id={work.youtubeId} cover={work.cover} title={work.title} />
         </section>}
@@ -112,18 +121,17 @@ export default async function WorkPage({ params }: Props) {
             </div>)}
           </div>}
         </section>}
-        <section id="issue" className="issue-note">
+        {work.issueNote && <section id="issue" className="issue-note">
           <p className="eyebrow">社會議題</p><h2>這個故事想問什麼？</h2><p>{work.issueNote}</p>
-        </section>
+        </section>}
         <section className="content-block edition">
           <div className="edition-book">
             {work.ebookCover && <Image src={work.ebookCover} width={88} height={132} alt={`《${work.title}》電子書封面`} />}
             <div><h2>電子繪本</h2>
-              {!ebookStores.length && <p>電子繪本籌備中</p>}
               {work.isbn && <p className="ebook-isbn">eISBN {work.isbn}</p>}
             </div>
           </div>
-          {ebookStores.length > 0 && <EbookLinks caseNo={work.caseNo} stores={ebookStores} title={work.title} />}
+          <EbookLinks caseNo={work.caseNo} stores={ebookStores} title={work.title} />
         </section>
         <section className="content-block edition">
           <div><h2>企業與教育授權</h2><p>洽詢活動、教學或公益倡議使用方式。</p></div>

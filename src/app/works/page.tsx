@@ -2,14 +2,13 @@ import { WorkFilter } from "@/components/archive";
 import { NightSky } from "@/components/night-sky";
 import { getYouTubeFeed, workWithVideo } from "@/lib/feeds";
 import { pageMeta } from "@/lib/meta";
-import { getWorks } from "@/lib/works";
 
-export const metadata = pageMeta("原創作品", "依議題、案號與關鍵字探索地球案件。", "/works");
-export const revalidate = 3600;
+export const metadata = pageMeta("原創作品", "走進新創會社的地球案件檔案館，依議題與案號探索社會教育繪本、社會創新故事和影音解析。", "/works");
+export const revalidate = 900;
 
 export default async function WorksPage() {
-  const { all } = await getYouTubeFeed();
-  const works = getWorks().map((work) => workWithVideo(work, all));
+  const { all, works: catalog } = await getYouTubeFeed();
+  const works = catalog.map((work) => workWithVideo(work, all));
   const published = works.filter((work) => work.status === "published").length;
   const online = works.filter((work) => work.videoOnAir).length;
   return <>

@@ -8,7 +8,6 @@ import { VideoGrid } from "@/components/video-grid";
 import { site, values } from "@/config/site";
 import { getYouTubeFeed, videoCard, workWithVideo, youtubeThumbnail } from "@/lib/feeds";
 import { pageMeta } from "@/lib/meta";
-import { getWorks } from "@/lib/works";
 
 export const revalidate = 900;
 export const metadata = pageMeta(`${site.name}｜地球案件檔案館`, site.description, "/");
@@ -16,7 +15,7 @@ export const metadata = pageMeta(`${site.name}｜地球案件檔案館`, site.de
 export default async function Home() {
   const videos = await getYouTubeFeed();
   const shorts = new Set(videos.all.filter((video) => video.isShort === true).map((video) => video.id));
-  const works = getWorks().map((work) => {
+  const works = videos.works.map((work) => {
     const display = workWithVideo(work, videos.all);
     return display.youtubeId && shorts.has(display.youtubeId)
       ? { ...display, youtubeId: undefined, cover: work.cover }
@@ -47,7 +46,7 @@ export default async function Home() {
           <p className="hero-index mono"><span /> 地球案件檔案館</p>
           <HeroTitle lines={lines} label={site.slogan} />
           <p className="hero-dek">{site.subtitle}</p>
-          <p className="hero-intent"><TitlePhrases phrases={["原創社會教育繪本、影音與議題解析。", "提供企業客製創作、教育應用與作品授權。"]} /></p>
+          <p className="hero-intent"><TitlePhrases phrases={["新創會社的社會教育繪本與社會創新故事。", "提供企業客製創作、教育應用與作品授權。"]} /></p>
           <div className="hero-actions">
             <a className="button button-ice" href="#archive">進入案件檔案館</a>
           </div>
@@ -82,7 +81,7 @@ export default async function Home() {
       <div className="site-width manifesto">
         <Reveal className="manifesto-head"><p className="eyebrow">品牌理念</p><h2 className="phrase-lines"><TitlePhrases phrases={["從一個人的遭遇，", "看見一群人的處境。"]} /></h2></Reveal>
         <div className="manifesto-body">
-          <p>從日常生活中的矛盾與困境，探問背後的社會結構、制度設計與價值選擇，並探索改變現況的可能。</p>
+          <p>新創會社透過原創繪本實踐社會教育。在地球案件檔案館，讀者可以從一個家庭、一間教室或一座漁村的故事出發，認識社會創新如何改變日常生活。</p>
           <ul>{values.map(([value]) => <li key={value}>{value}</li>)}</ul>
           <Link className="button button-ink" href="/about#brand-story">認識新創會社</Link>
         </div>

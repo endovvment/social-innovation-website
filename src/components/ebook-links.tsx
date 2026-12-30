@@ -22,6 +22,7 @@ export function EbookLinks({ stores, title, caseNo }: { stores: EbookStore[]; ti
   }, []);
   const additions = extra?.[caseNo + ":" + title];
   const links = Array.isArray(additions) ? mergeLinks(stores, additions) : stores;
+  if (!links.length) return <span className="edition-status">籌備中</span>;
   return <div className="ebook-links">
     {links.map(({ label, url }, index) => <a key={url} className={`button ${index === 0 ? "button-ink" : "button-border"}`}
       href={url} target="_blank" rel="noopener noreferrer" aria-label={`《${title}》${label}`}>{label}</a>)}

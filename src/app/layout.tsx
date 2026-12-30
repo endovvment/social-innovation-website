@@ -15,15 +15,20 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const organizationId = new URL("/#organization", site.url).href;
+  const topics = ["社會創新", "社會教育"];
   const organisation = {
-    "@context": "https://schema.org", "@type": "Organization", name: site.name,
+    "@context": "https://schema.org", "@type": "Organization", "@id": organizationId, name: site.name,
+    description: site.description, knowsAbout: topics,
     alternateName: site.englishName, url: site.url, logo: new URL("/assets/observer-badge.png", site.url).href,
     founder: { "@type": "Person", name: site.founder },
     sameAs: [site.platforms.youtube, site.platforms.apple, site.platforms.pubu, ...(site.showSocial ? site.social.map(({ url }) => url) : [])],
   };
   const website = {
     "@context": "https://schema.org", "@type": "WebSite", name: site.name,
-    alternateName: "地球案件檔案館", url: site.url,
+    "@id": new URL("/#website", site.url).href, alternateName: "地球案件檔案館", url: site.url,
+    description: site.description, inLanguage: "zh-Hant-TW", publisher: { "@id": organizationId },
+    about: topics.map(name => ({ "@type": "Thing", name })),
   };
   return <html lang="zh-Hant-TW">
     <body>

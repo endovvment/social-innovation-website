@@ -45,8 +45,7 @@ export default function ShopPage() {
             {work.isbn && <p className="ebook-isbn">eISBN {work.isbn}</p>}
           </div>
         </Link>
-        {stores.length ? <EbookLinks caseNo={work.caseNo} stores={stores} title={work.title} />
-          : <span className="edition-status">籌備中</span>}
+        <EbookLinks caseNo={work.caseNo} stores={stores} title={work.title} />
       </article>)}</div>
     </section>
   </>;
